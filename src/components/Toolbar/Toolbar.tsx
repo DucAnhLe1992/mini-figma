@@ -1,5 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import { useEditorStore } from "../../store/editorStore";
+import {
+  exportAdTemplate,
+  exportToPNG,
+  downloadJSON,
+  downloadPNG,
+} from "../../utils/export";
+import { ExportCanvas } from "../Canvas/ExportCanvas";
 
 export const Toolbar: React.FC = () => {
   const {
@@ -12,6 +19,23 @@ export const Toolbar: React.FC = () => {
     deleteElement,
     selectedId,
   } = useEditorStore();
+
+  const [exportTrigger, setExportTrigger] = useState(false);
+
+  const handleExportJSON = () => {
+    const data = exportAdTemplate(elements);
+    downloadJSON(data, `smartly-template-${Date.now()}.json`);
+  };
+
+  const handleExportPNG = () => {
+    setExportTrigger(true);
+  };
+
+  const onCanvasExport = (canvas: HTMLCanvasElement) => {
+    const dataUrl = exportToPNG(canvas);
+    downloadPNG(dataUrl, `creative-${Date.now()}.png`);
+    setExportTrigger(false); // Reset trigger
+  };
 
   const handleAddText = () => {
     addElement({
@@ -52,7 +76,6 @@ export const Toolbar: React.FC = () => {
     <div className="h-16 bg-white border-b border-gray-200 flex items-center px-4 gap-2 shadow-sm">
       <div className="flex items-center gap-2 mr-4">
         <h1 className="font-bold text-lg text-gray-800">Mini Figma</h1>
-        <span className="text-xs text-gray-500">Day 1 Build</span>
       </div>
 
       <div className="h-6 w-px bg-gray-300 mx-2" />
@@ -109,6 +132,28 @@ export const Toolbar: React.FC = () => {
 
       {/* Stats */}
       <div className="text-xs text-gray-500">{elements.length} elements</div>
+
+      <div className="h-6 w-px bg-gray-300 mx-2" />
+
+      {/* Export Buttons */}
+      <button
+        onClick={handleExportJSON}
+        className="px-3 py-2 bg-green-50 text-green-700 rounded hover:bg-green-100 transition text-sm font-medium"
+        title="Export Smartly Template JSON"
+      >
+        ⬇ JSON
+      </button>
+
+      <button
+        onClick={handleExportPNG}
+        className="px-3 py-2 bg-purple-50 text-purple-700 rounded hover:bg-purple-100 transition text-sm font-medium"
+        title="Export PNG"
+      >
+        ⬇ PNG
+      </button>
+
+      {/* Hidden canvas for PNG export */}
+      <ExportCanvas onExport={onCanvasExport} trigger={exportTrigger} />
     </div>
   );
 };
