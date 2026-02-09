@@ -1,73 +1,103 @@
-# React + TypeScript + Vite
+# Mini Figma - Creative Editor Practice
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A lightweight Figma-like editor built in 3 days to explore creative tooling domain, specifically designed as a portfolio project for Smartly.io Creative Editor position.
 
-Currently, two official plugins are available:
+🔗 **[Live Demo](https://your-username.vercel.app)** `to be updated`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+![Demo Screenshot](./screenshot.png) `to be updated`
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Interactive Canvas**: Drag & drop elements with smooth 60fps performance
+- **Smart Resize**: 8-direction resize handles with rotation support using matrix transformation
+- **Undo/Redo**: Command Pattern implementation with 50-step history
+- **Layer Management**: Visual layer panel with reordering and deletion
+- **Properties Panel**: Real-time editing of position, size, rotation, colors
+- **Export Options**:
+  - **PNG**: High-res export (1080x1080) for social media ads
+  - **JSON**: Smartly-compatible template format with variable binding (`{{}}`)
 
-## Expanding the ESLint configuration
+## 🛠 Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Frontend**: React 18 + TypeScript (Strict Mode)
+- **State Management**: Zustand + Immer (immutable state)
+- **Styling**: Tailwind CSS
+- **Performance**: RAF for smooth dragging, throttled state updates
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 🏗 Architecture
+```
+┌─────────────────────────────────────────────────────────┐
+│                     USER INTERFACE                      │
+├──────────┬──────────────────────────────┬───────────────┤
+│ Layers   │         Canvas               │  Properties   │
+│ Panel    │    (Interactive Area)        │   Panel       │
+│          │                              │               │
+│  - List  │    - Drag & Drop             │  - Position   │
+│  - Select│    - Resize Handles          │  - Rotation   │
+│  - Delete│    - Rotation Math           │  - Colors     │
+└────┬─────┴──────────────┬───────────────┴───────┬───────┘
+│                    │                       │
+└────────────────────┼───────────────────────┘
+▼
+┌─────────────────────┐
+│   Zustand Store     │
+│   (State + History) │
+└──────────┬──────────┘
+▼
+┌─────────────────────┐
+│   Export Engines    │
+│   - PNG Renderer    │
+│   - JSON Template   │
+└─────────────────────┘
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 🎯 Key Implementation Details
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Rotation + Resize Math
+When an element is rotated, dragging "right" on screen doesn't simply increase width. I implemented inverse rotation matrix to transform mouse deltas from screen space to element's local coordinate system:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```typescript
+const transformDeltaToLocal = (dx, dy, rotation) => {
+  const rad = toRadians(-rotation);
+  return {
+    x: dx * cos(rad) - dy * sin(rad),
+    y: dx * sin(rad) + dy * cos(rad)
+  };
+};
 ```
+
+### Performance Optimization
+- Visual Updates: Use requestAnimationFrame for smooth dragging (bypass React render cycle)
+- State Updates: Throttled to 16ms to prevent excessive re-renders
+- Memory: Command pattern with 50-step history limit to prevent memory leaks
+
+## 🚀 Getting Started
+
+```bash
+# Clone and install
+git clone https://github.com/DucAnhLe1992/mini-figma.git
+cd mini-figma
+npm install
+
+# Run dev
+npm run dev
+
+# Build for production
+npm run build
+```
+
+## 📝 Context
+#### Built as a technical exploration for Smartly.io's Creative Editor role. This project demonstrates:
+- Understanding of creative tooling domain (Figma/Canva-like interactions)
+- TypeScript strict typing with discriminated unions
+- State management for complex UI applications
+- Performance optimization for canvas interactions
+
+## 🔮 Future Improvements
+- [ ] Multi-select with Shift key
+- [ ] Group/Ungroup elements
+- [ ] Image upload support
+- [ ] Text wrapping and multi-line support
+- [ ] Collaborative editing (WebSockets)
+
+Built with ❤️ by **[Duc Anh Le](https://github.com/DucAnhLe1992)**
